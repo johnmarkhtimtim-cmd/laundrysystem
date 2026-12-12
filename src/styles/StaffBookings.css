@@ -198,7 +198,7 @@
 
 .bookings-table {
   width: 100%;
-  min-width: 1280px;
+  min-width: 1330px;
   border-collapse: collapse;
   table-layout: fixed;
 }
@@ -370,19 +370,26 @@
   width: 150px;
 }
 
-/* Weight / amounts */
+/* Weight */
 .bookings-table th:nth-child(5),
 .bookings-table td:nth-child(5) {
   width: 72px;
 }
 
+/* Total / Initial / Amount to be Paid — wide enough for peso values */
 .bookings-table th:nth-child(6),
 .bookings-table td:nth-child(6),
 .bookings-table th:nth-child(7),
 .bookings-table td:nth-child(7),
 .bookings-table th:nth-child(8),
 .bookings-table td:nth-child(8) {
-  width: 100px;
+  width: 118px;
+}
+
+.bookings-table th:nth-child(6),
+.bookings-table th:nth-child(7),
+.bookings-table th:nth-child(8) {
+  white-space: normal;
 }
 
 /* Pickup Location */
