@@ -165,6 +165,26 @@ export const deleteNotification = async (notificationId) => {
 };
 
 /**
+ * Archive or unarchive a notification (admin inbox).
+ */
+export const setNotificationArchived = async (notificationId, archived) => {
+  await updateDoc(doc(db, "notifications", notificationId), {
+    archived: archived === true,
+    updated_at: serverTimestamp(),
+  });
+};
+
+/**
+ * Mark a single notification back to unread.
+ */
+export const markNotificationAsUnread = async (notificationId) => {
+  await updateDoc(doc(db, "notifications", notificationId), {
+    read: false,
+    updated_at: serverTimestamp(),
+  });
+};
+
+/**
  * Mark every unread notification as read (admin).
  */
 export const markAllAdminNotificationsAsRead = async () => {

@@ -133,6 +133,21 @@ td:last-child, th:last-child { text-align: right; }
 .notification-list .notif-body p, .profile-card p { margin: 4px 0 0; color: var(--portal-muted); font-size: 12.5px; line-height: 1.5; overflow-wrap: break-word; }
 .notification-list article > button { flex-shrink: 0; align-self: center; width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: #94a3b8; font-size: 18px; line-height: 1; cursor: pointer; }
 .notification-list article > button:hover { background: #fef2f2; color: #dc2626; }
+.notification-list .heading-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.light-action.ghost { background: transparent; color: var(--portal-muted); border: 1px solid #e2e8f0; }
+.light-action.danger { color: #dc2626; }
+.notif-modal-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(15, 23, 42, .45); }
+.notif-modal { width: min(440px, 100%); padding: 20px; border-radius: 14px; background: #fff; box-shadow: 0 18px 50px rgba(15, 23, 42, .25); }
+.notif-modal-head { display: flex; align-items: flex-start; gap: 12px; }
+.notif-modal-head > div { flex: 1; min-width: 0; }
+.notif-modal-head strong { display: block; font-size: 15px; line-height: 1.35; }
+.notif-modal-head time { display: block; margin-top: 3px; font-size: 11.5px; color: #94a3b8; }
+.notif-modal .notif-icon { width: 38px; height: 38px; border-radius: 11px; }
+.notif-modal .notif-icon svg { width: 18px; height: 18px; }
+.notif-modal-close { flex-shrink: 0; width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: #94a3b8; font-size: 20px; line-height: 1; cursor: pointer; }
+.notif-modal-close:hover { background: #f1f5f9; color: #334155; }
+.notif-modal-message { margin: 14px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--portal-muted); overflow-wrap: break-word; }
+.notif-modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .settings-form {
   width: 100%;
   max-width: none;
