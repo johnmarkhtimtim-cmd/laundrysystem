@@ -31,7 +31,6 @@ function AdminCustomer() {
   const [showDetails, setShowDetails] = useState(false);
   const [actionLoading, setActionLoading] = useState(null);
   const [actionsCustomer, setActionsCustomer] = useState(null);
-  const [confirmingAction, setConfirmingAction] = useState(null);
   const [listFilter, setListFilter] = useState("active");
 
   useEffect(() => {
@@ -106,12 +105,10 @@ function AdminCustomer() {
     }
   };
 
-  const handleArchive = async (customer, skipConfirm = false) => {
+  const handleArchive = async (customer) => {
     const label = customer.firstName || customer.name || "this customer";
     const isArchived = customer.status === "Archived";
-    const confirmed =
-      skipConfirm ||
-      window.confirm(
+    const confirmed = window.confirm(
       isArchived
         ? `Restore ${label} to Active?`
         : `Archive ${label}? They will be hidden from the active list.`
@@ -143,12 +140,10 @@ function AdminCustomer() {
     }
   };
 
-  const handleDelete = async (id, skipConfirm = false) => {
+  const handleDelete = async (id) => {
     const customer = customersWithOrders.find((item) => item.id === id);
-    if (!customer) return false;
-    const confirmDelete =
-      skipConfirm ||
-      window.confirm(
+    if (!customer) return;
+    const confirmDelete = window.confirm(
       `Permanently delete ${customer.firstName || customer.name}? This cannot be undone.`
     );
     if (!confirmDelete) return false;
@@ -347,10 +342,7 @@ function AdminCustomer() {
                         <button
                           className="customer-actions-btn"
                           title="Customer actions"
-                          onClick={() => {
-                            setConfirmingAction(null);
-                            setActionsCustomer(customer);
-                          }}
+                          onClick={() => setActionsCustomer(customer)}
                           disabled={actionLoading === customer.id}
                         >
                           ⋯
@@ -469,10 +461,7 @@ function AdminCustomer() {
       {actionsCustomer && (
         <div
           className="customer-modal-overlay"
-          onClick={() => {
-            setConfirmingAction(null);
-            setActionsCustomer(null);
-          }}
+          onClick={() => setActionsCustomer(null)}
         >
           <div
             className="customer-details-modal customer-actions-modal"
@@ -488,10 +477,7 @@ function AdminCustomer() {
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  setConfirmingAction(null);
-                  setActionsCustomer(null);
-                }}
+                onClick={() => setActionsCustomer(null)}
                 aria-label="Close"
               >
                 ×
@@ -526,40 +512,26 @@ function AdminCustomer() {
                 type="button"
                 disabled={actionLoading === actionsCustomer.id}
                 onClick={async () => {
-                  if (confirmingAction !== "archive") {
-                    setConfirmingAction("archive");
-                    return;
-                  }
-                  setConfirmingAction(null);
-                  if ((await handleArchive(actionsCustomer, true)) !== false) {
+                  if ((await handleArchive(actionsCustomer)) !== false) {
                     setActionsCustomer(null);
                   }
                 }}
               >
-                {confirmingAction === "archive"
-                  ? actionsCustomer.status === "Archived"
-                    ? "Confirm restore?"
-                    : "Confirm archive?"
-                  : actionsCustomer.status === "Archived"
-                    ? "Restore"
-                    : "Archive"}
+                {actionsCustomer.status === "Archived"
+                  ? "Restore"
+                  : "Archive"}
               </button>
               <button
                 type="button"
                 className="danger"
                 disabled={actionLoading === actionsCustomer.id}
                 onClick={async () => {
-                  if (confirmingAction !== "delete") {
-                    setConfirmingAction("delete");
-                    return;
-                  }
-                  setConfirmingAction(null);
-                  if ((await handleDelete(actionsCustomer.id, true)) !== false) {
+                  if ((await handleDelete(actionsCustomer.id)) !== false) {
                     setActionsCustomer(null);
                   }
                 }}
               >
-                {confirmingAction === "delete" ? "Confirm delete?" : "Delete"}
+                Delete
               </button>
             </div>
           </div>
