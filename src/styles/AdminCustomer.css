@@ -1135,3 +1135,5 @@
   }
 
 }
+.customer-details-modal { max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; }
+.customer-modal-footer { position: sticky; bottom: 0; background: #fff; }
