@@ -1010,18 +1010,29 @@ export const updateStaffBookingDetails = async (
       query(collection(db, "payments"), where("booking_id", "==", bookingId))
     );
     await Promise.all(
-      paymentSnapshot.docs.map((paymentDoc) =>
-        updateDoc(paymentDoc.ref, {
+      paymentSnapshot.docs.map(async (paymentDoc) => {
+        const paymentStatus = String(
+          paymentDoc.data()?.payment_status || ""
+        ).toLowerCase();
+        const amountToBePaid =
+          details.amount_to_be_paid ?? details.amountToBePaid;
+        const paymentPayload = {
           total_amount: details.total_amount,
           weight: details.weight,
           service_rate: details.service_rate ?? details.serviceRate,
           laundry_subtotal: details.laundry_subtotal,
           delivery_fee: details.delivery_fee,
           initial_payment: details.initial_payment ?? details.initialPayment,
-          amount_to_be_paid: details.amount_to_be_paid ?? details.amountToBePaid,
+          amount_to_be_paid: amountToBePaid,
           updated_at: serverTimestamp(),
-        })
-      )
+        };
+        // Keep `amount` in sync for unpaid cash so it reflects the real
+        // weighed total even before collection. Paid records are untouched.
+        if (paymentStatus === "unpaid") {
+          paymentPayload.amount = amountToBePaid;
+        }
+        return updateDoc(paymentDoc.ref, paymentPayload);
+      })
     );
   } catch (error) {
     console.error("Error updating staff booking details:", error);
@@ -1087,7 +1098,10 @@ export const updateRiderBookingDetails = async (
 
     for (const paymentDoc of paymentDocs) {
       try {
-        await updateDoc(paymentDoc.ref, {
+        const paymentStatus = String(
+          paymentDoc.data()?.payment_status || ""
+        ).toLowerCase();
+        const paymentPayload = {
           total_amount: details.total_amount,
           weight: details.weight,
           service_rate: details.serviceRate,
@@ -1096,7 +1110,13 @@ export const updateRiderBookingDetails = async (
           initial_payment: details.initialPayment,
           amount_to_be_paid: details.amountToBePaid,
           updated_at: serverTimestamp(),
-        });
+        };
+        // Keep `amount` in sync for unpaid cash so it reflects the real
+        // weighed total even before collection. Paid records are untouched.
+        if (paymentStatus === "unpaid") {
+          paymentPayload.amount = details.amountToBePaid;
+        }
+        await updateDoc(paymentDoc.ref, paymentPayload);
       } catch (paymentError) {
         console.error(
           `Unable to sync payment ${paymentDoc.id} for booking ${bookingId}:`,

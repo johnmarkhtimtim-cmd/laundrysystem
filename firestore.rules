@@ -234,12 +234,17 @@ service cloud.firestore {
             'delivery_fee',
             'initial_payment',
             'amount_to_be_paid',
+            'amount',
             'updated_at'
           ])
           && request.resource.data.total_amount is number
           && request.resource.data.weight is number
           && request.resource.data.laundry_subtotal is number
-          && request.resource.data.delivery_fee is number)
+          && request.resource.data.delivery_fee is number
+          && (
+            !request.resource.data.diff(resource.data).affectedKeys().hasAny(['amount'])
+            || request.resource.data.amount == request.resource.data.amount_to_be_paid
+          ))
         || (rider()
           && resource.data.booking_id is string
           && exists(/databases/$(database)/documents/bookings/$(resource.data.booking_id))
