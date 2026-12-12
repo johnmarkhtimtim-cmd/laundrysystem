@@ -30,6 +30,7 @@ function AdminCustomer() {
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [showDetails, setShowDetails] = useState(false);
   const [actionLoading, setActionLoading] = useState(null);
+  const [pendingAction, setPendingAction] = useState(null);
   const [listFilter, setListFilter] = useState("active");
 
   useEffect(() => {
@@ -102,15 +103,9 @@ function AdminCustomer() {
     }
   };
 
-  const handleArchive = async (customer) => {
-    const label = customer.firstName || customer.name || "this customer";
+  const handleArchive = async (customer, skipConfirm = false) => {
     const isArchived = customer.status === "Archived";
-    const confirmed = window.confirm(
-      isArchived
-        ? `Restore ${label} to Active?`
-        : `Archive ${label}? They will be hidden from the active list.`
-    );
-    if (!confirmed) return;
+    if (!skipConfirm) return false;
 
     setActionLoading(customer.id);
     try {
@@ -123,25 +118,18 @@ function AdminCustomer() {
         setShowDetails(false);
         setSelectedCustomer(null);
       }
+      return true;
     } catch (archiveError) {
       console.error(archiveError);
-      alert(
-        isArchived
-          ? "Could not restore customer."
-          : "Could not archive customer."
-      );
+      return false;
     } finally {
       setActionLoading(null);
     }
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (id, skipConfirm = false) => {
     const customer = customersWithOrders.find((item) => item.id === id);
-    if (!customer) return;
-    const confirmDelete = window.confirm(
-      `Permanently delete ${customer.firstName || customer.name}? This cannot be undone.`
-    );
-    if (!confirmDelete) return;
+    if (!customer || !skipConfirm) return false;
 
     setActionLoading(id);
     try {
@@ -150,9 +138,10 @@ function AdminCustomer() {
         setShowDetails(false);
         setSelectedCustomer(null);
       }
+      return true;
     } catch (deleteError) {
       console.error(deleteError);
-      alert("Could not delete customer.");
+      return false;
     } finally {
       setActionLoading(null);
     }
@@ -346,7 +335,12 @@ function AdminCustomer() {
                               ? "Restore customer"
                               : "Archive customer"
                           }
-                          onClick={() => handleArchive(customer)}
+                          onClick={() =>
+                            setPendingAction({
+                              type: "archive",
+                              customer,
+                            })
+                          }
                           disabled={actionLoading === customer.id}
                         >
                           {customer.status === "Archived" ? "↺" : "📦"}
@@ -354,7 +348,12 @@ function AdminCustomer() {
                         <button
                           className="customer-delete-btn"
                           title="Delete customer"
-                          onClick={() => handleDelete(customer.id)}
+                          onClick={() =>
+                            setPendingAction({
+                              type: "delete",
+                              customer,
+                            })
+                          }
                           disabled={actionLoading === customer.id}
                         >
                           🗑
@@ -450,7 +449,13 @@ function AdminCustomer() {
               <button
                 className="customer-archive-btn customer-modal-action"
                 type="button"
-                onClick={() => handleArchive(selectedCustomer)}
+                onClick={() => {
+                  setShowDetails(false);
+                  setPendingAction({
+                    type: "archive",
+                    customer: selectedCustomer,
+                  });
+                }}
                 disabled={actionLoading === selectedCustomer.id}
               >
                 {selectedCustomer.status === "Archived"
@@ -460,10 +465,109 @@ function AdminCustomer() {
               <button
                 className="customer-delete-btn customer-modal-action"
                 type="button"
-                onClick={() => handleDelete(selectedCustomer.id)}
+                onClick={() => {
+                  setShowDetails(false);
+                  setPendingAction({
+                    type: "delete",
+                    customer: selectedCustomer,
+                  });
+                }}
                 disabled={actionLoading === selectedCustomer.id}
               >
                 Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {pendingAction && (
+        <div
+          className="customer-modal-overlay"
+          onClick={() => setPendingAction(null)}
+        >
+          <div
+            className="customer-details-modal customer-confirm-modal"
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="customer-modal-header">
+              <div>
+                <span>
+                  {pendingAction.type === "delete"
+                    ? "DELETE CUSTOMER"
+                    : pendingAction.customer.status === "Archived"
+                      ? "RESTORE CUSTOMER"
+                      : "ARCHIVE CUSTOMER"}
+                </span>
+                <h2>
+                  {pendingAction.type === "delete"
+                    ? "Delete customer permanently?"
+                    : pendingAction.customer.status === "Archived"
+                      ? "Restore this customer?"
+                      : "Archive this customer?"}
+                </h2>
+              </div>
+              <button
+                className="customer-close-btn"
+                onClick={() => setPendingAction(null)}
+                aria-label="Close"
+              >
+                ×
+              </button>
+            </div>
+            <p className="customer-confirm-text">
+              {pendingAction.type === "delete"
+                ? `Are you sure you want to permanently delete ${
+                    pendingAction.customer.firstName ||
+                    pendingAction.customer.name ||
+                    "this customer"
+                  }? This action cannot be undone.`
+                : pendingAction.customer.status === "Archived"
+                  ? `Restore ${
+                      pendingAction.customer.firstName ||
+                      pendingAction.customer.name ||
+                      "this customer"
+                    } back to the active customer list?`
+                  : `Are you sure you want to archive ${
+                      pendingAction.customer.firstName ||
+                      pendingAction.customer.name ||
+                      "this customer"
+                    }? They will be moved to the archived list and hidden from the active customer list.`}
+            </p>
+            <div className="customer-modal-footer">
+              <button
+                className="customer-modal-close"
+                type="button"
+                onClick={() => setPendingAction(null)}
+              >
+                Cancel
+              </button>
+              <button
+                className={
+                  pendingAction.type === "delete"
+                    ? "customer-delete-btn customer-modal-action"
+                    : "customer-archive-btn customer-modal-action"
+                }
+                type="button"
+                disabled={actionLoading === pendingAction.customer.id}
+                onClick={async () => {
+                  const ok =
+                    pendingAction.type === "delete"
+                      ? await handleDelete(
+                          pendingAction.customer.id,
+                          true
+                        )
+                      : await handleArchive(pendingAction.customer, true);
+                  if (ok !== false) setPendingAction(null);
+                }}
+              >
+                {pendingAction.type === "delete"
+                  ? "Delete Permanently"
+                  : pendingAction.customer.status === "Archived"
+                    ? "Confirm Restore"
+                    : "Confirm Archive"}
               </button>
             </div>
           </div>

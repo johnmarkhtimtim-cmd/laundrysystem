@@ -1137,3 +1137,8 @@
 }
 .customer-details-modal { max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; }
 .customer-modal-footer { position: sticky; bottom: 0; background: #fff; }
+
+.customer-modal-overlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: rgba(15, 23, 42, .45); }
+.customer-details-modal { width: min(480px, 100%); max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; background: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 18px 50px rgba(15, 23, 42, .25); }
+.customer-confirm-modal { width: min(420px, 100%); }
+.customer-confirm-text { margin: 14px 0 4px; font-size: 13.5px; line-height: 1.6; color: #475569; overflow-wrap: break-word; }
