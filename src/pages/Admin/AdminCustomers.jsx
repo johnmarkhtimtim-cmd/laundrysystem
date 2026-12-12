@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { subscribeToAllBookings } from "../../services/bookingService";
 import {
   archiveUserAccount,
@@ -376,7 +377,7 @@ function AdminCustomer() {
         </div>
       </div>
 
-      {showDetails && selectedCustomer && (
+      {showDetails && selectedCustomer && createPortal(
         <div
           className="customer-modal-overlay"
           onClick={() => setShowDetails(false)}
@@ -478,10 +479,11 @@ function AdminCustomer() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {pendingAction && (
+      {pendingAction && createPortal(
         <div
           className="customer-modal-overlay"
           onClick={() => setPendingAction(null)}
@@ -571,7 +573,8 @@ function AdminCustomer() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
