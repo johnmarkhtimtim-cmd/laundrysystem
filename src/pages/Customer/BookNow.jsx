@@ -44,6 +44,16 @@ L.Icon.Default.mergeOptions({
 const PICKUP_START_TIME = "08:00";
 const PICKUP_END_TIME = "16:00";
 
+const normalizePickupTime = (value) =>
+  String(value || "").slice(0, 5);
+
+const getNowTimeValue = () => {
+  const now = new Date();
+  return `${String(now.getHours()).padStart(2, "0")}:${String(
+    now.getMinutes()
+  ).padStart(2, "0")}`;
+};
+
 // ======================================================
 // PICKUP OPTIONS
 // ======================================================
@@ -173,6 +183,24 @@ export default function BookNow() {
   const isTimeUnavailable =
     Boolean(time) &&
     (time < PICKUP_START_TIME || time > PICKUP_END_TIME);
+
+  const isSameDaySchedule =
+    Boolean(schedule) &&
+    schedule === (getLocalDateKey() || "");
+
+  const isPickupTimeInPast =
+    Boolean(time) &&
+    isSameDaySchedule &&
+    normalizePickupTime(time) < getNowTimeValue();
+
+  const isTimeInvalid =
+    isTimeUnavailable || isPickupTimeInPast;
+
+  const pickupMinTime = isSameDaySchedule
+    ? getNowTimeValue() > PICKUP_START_TIME
+      ? getNowTimeValue()
+      : PICKUP_START_TIME
+    : PICKUP_START_TIME;
 
   const [address, setAddress] = useState("");
   const [barangay, setBarangay] = useState("");
@@ -1052,6 +1080,18 @@ export default function BookNow() {
       return;
     }
 
+    // Revalidate against the current time at submit — a slot that was
+    // still valid when picked may have passed while the form was open.
+    if (
+      schedule === (getLocalDateKey() || "") &&
+      normalizePickupTime(time) < getNowTimeValue()
+    ) {
+      setError(
+        "This pickup time has already passed. Please select a future time."
+      );
+      return;
+    }
+
     if (capacityStatus?.isFull) {
       setError(
         "Bookings are full for the selected date. Please choose another pickup date."
@@ -1130,6 +1170,9 @@ export default function BookNow() {
         schedule,
         pickup_date: schedule,
         time,
+        pickup_at: new Date(
+          `${schedule}T${normalizePickupTime(time)}:00+08:00`
+        ).toISOString(),
 
         pickupType: pickup,
 
@@ -1589,12 +1632,12 @@ export default function BookNow() {
                   <input
                     id="time"
                     type="time"
-                    min={PICKUP_START_TIME}
+                    min={pickupMinTime}
                     max={PICKUP_END_TIME}
                     value={time}
-                    aria-invalid={isTimeUnavailable}
+                    aria-invalid={isTimeInvalid}
                     className={
-                      isTimeUnavailable
+                      isTimeInvalid
                         ? "time-unavailable"
                         : undefined
                     }
@@ -1605,13 +1648,14 @@ export default function BookNow() {
                     }
                   />
 
-                  {isTimeUnavailable && (
+                  {isTimeInvalid && (
                     <p
                       className="time-unavailable-text"
                       role="alert"
                     >
-                      Not available. Pickup is only
-                      from 8:00 AM to 4:00 PM.
+                      {isPickupTimeInPast
+                        ? "This pickup time has already passed. Please select a future time."
+                        : "Not available. Pickup is only from 8:00 AM to 4:00 PM."}
                     </p>
                   )}
 

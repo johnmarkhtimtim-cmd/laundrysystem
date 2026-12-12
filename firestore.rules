@@ -92,7 +92,10 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.customer_id == request.auth.uid
         && request.resource.data.staff_id == null
-        && request.resource.data.rider_id == null;
+        && request.resource.data.rider_id == null
+        && (!request.resource.data.keys().hasAny(['pickup_at'])
+            || (request.resource.data.pickup_at is timestamp
+                && request.resource.data.pickup_at > request.time));
       allow read: if admin()
         || (customer() && resource.data.customer_id == request.auth.uid)
         || (staff() && (resource.data.staff_id == request.auth.uid || resource.data.status == 'Pending'))

@@ -1180,6 +1180,12 @@ function Payment() {
         delete draftPayload.id;
         delete draftPayload.booking_id;
         delete draftPayload.isDraft;
+        // Draft was JSON-serialized — restore pickup_at as a Date so
+        // Firestore stores a Timestamp the security rules can validate.
+        delete draftPayload.pickup_at;
+        if (booking.pickup_at) {
+          draftPayload.pickup_at = new Date(booking.pickup_at);
+        }
         bookingId = await createBooking(user.uid, "", {
           ...draftPayload,
           total_amount: calculatedTotal,
