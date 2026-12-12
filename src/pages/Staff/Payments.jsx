@@ -64,23 +64,21 @@ function StaffPayments() {
   }, [bookings]);
 
   const getDisplayAmount = (payment) => {
-    const status = String(payment.payment_status || "").toLowerCase();
-    if (status === "unpaid") {
-      const booking = bookingById.get(
-        String(payment.booking_id || payment.bookingId || "")
+    // The booking record holds the authoritative final total (updated on
+    // every weight save). Prefer it for every status so Payments always
+    // matches Transaction Management for the same booking ID.
+    const booking = bookingById.get(
+      String(payment.booking_id || payment.bookingId || "")
+    );
+    if (booking) {
+      const total = Number(
+        booking.totalAmount ??
+          booking.total_amount ??
+          booking.amount_to_be_paid ??
+          booking.amountToBePaid ??
+          booking.estimatedTotal
       );
-      if (booking) {
-        const due = Number(
-          booking.amount_to_be_paid ?? booking.amountToBePaid
-        );
-        if (Number.isFinite(due) && due > 0) return due;
-        const total = Number(
-          booking.totalAmount ??
-            booking.total_amount ??
-            booking.estimatedTotal
-        );
-        if (Number.isFinite(total) && total > 0) return total;
-      }
+      if (Number.isFinite(total) && total > 0) return total;
     }
     return getPaymentOutstandingAmount(payment);
   };
