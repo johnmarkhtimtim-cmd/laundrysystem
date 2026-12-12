@@ -85,6 +85,15 @@ export default function Notifications() {
   });
   const [selectedItem, setSelectedItem] = useState(null);
   const [showArchived, setShowArchived] = useState(false);
+  const [readActivity, setReadActivity] = useState(() => {
+    try {
+      return JSON.parse(
+        localStorage.getItem("laundrymateAdminReadAlerts") || "[]"
+      );
+    } catch {
+      return [];
+    }
+  });
 
   useEffect(() => {
     const unsubNotifications = subscribeToAllNotifications(
@@ -187,7 +196,12 @@ export default function Notifications() {
     const dismissed = new Set(dismissedActivity);
     const merged = [
       ...firestoreItems,
-      ...activityItems.filter((item) => !dismissed.has(item.id)),
+      ...activityItems
+        .filter((item) => !dismissed.has(item.id))
+        .map((item) => ({
+          ...item,
+          read: item.read || readActivity.includes(item.id),
+        })),
     ];
     return merged
       .filter((item) => isItemArchived(item) === showArchived)
@@ -196,18 +210,22 @@ export default function Notifications() {
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
       );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [firestoreItems, activityItems, dismissedActivity, archivedActivity, showArchived]);
+  }, [firestoreItems, activityItems, dismissedActivity, archivedActivity, readActivity, showArchived]);
 
   const unreadCount = useMemo(() => {
     const dismissed = new Set(dismissedActivity);
     const archived = new Set(archivedActivity);
+    const readIds = new Set(readActivity);
     return [
       ...firestoreItems.filter((item) => item.archived !== true),
       ...activityItems.filter(
-        (item) => !dismissed.has(item.id) && !archived.has(item.id)
+        (item) =>
+          !dismissed.has(item.id) &&
+          !archived.has(item.id) &&
+          !readIds.has(item.id)
       ),
     ].filter((item) => !item.read).length;
-  }, [firestoreItems, activityItems, dismissedActivity, archivedActivity]);
+  }, [firestoreItems, activityItems, dismissedActivity, archivedActivity, readActivity]);
 
   const markAllRead = async () => {
     try {
@@ -217,6 +235,12 @@ export default function Notifications() {
       );
       setActivityItems((current) =>
         current.map((item) => ({ ...item, read: true }))
+      );
+      const nextRead = activityItems.map((item) => item.id);
+      setReadActivity(nextRead);
+      localStorage.setItem(
+        "laundrymateAdminReadAlerts",
+        JSON.stringify(nextRead)
       );
     } catch (markError) {
       console.error(markError);
@@ -270,7 +294,19 @@ export default function Notifications() {
   };
 
   const toggleRead = async (item) => {
-    if (item.source !== "firestore") return;
+    if (item.source !== "firestore") {
+      setReadActivity((current) => {
+        const next = current.includes(item.id)
+          ? current.filter((id) => id !== item.id)
+          : [...current, item.id];
+        localStorage.setItem(
+          "laundrymateAdminReadAlerts",
+          JSON.stringify(next)
+        );
+        return next;
+      });
+      return;
+    }
     try {
       if (item.read) {
         await markNotificationAsUnread(item.id);
@@ -340,13 +376,13 @@ export default function Notifications() {
                 </div>
                 <button
                   type="button"
-                  aria-label="Remove notification"
+                  aria-label="Notification actions"
                   onClick={(event) => {
                     event.stopPropagation();
-                    removeItem(item);
+                    setSelectedItem(item);
                   }}
                 >
-                  ×
+                  ⋯
                 </button>
               </article>
             );
@@ -391,17 +427,15 @@ export default function Notifications() {
             </div>
             <p className="notif-modal-message">{selectedItem.message}</p>
             <div className="notif-modal-actions">
-              {selectedItem.source === "firestore" && (
-                <button
-                  type="button"
-                  className="light-action"
-                  onClick={() => toggleRead(selectedItem)}
-                >
-                  {selectedItem.read
-                    ? "Mark as unread"
-                    : "Mark as read"}
-                </button>
-              )}
+              <button
+                type="button"
+                className="light-action"
+                onClick={() => toggleRead(selectedItem)}
+              >
+                {selectedItem.read
+                  ? "Mark as unread"
+                  : "Mark as read"}
+              </button>
               <button
                 type="button"
                 className="light-action"
