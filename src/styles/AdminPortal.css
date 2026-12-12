@@ -116,13 +116,23 @@ td:last-child, th:last-child { text-align: right; }
 .portal-card > label { display: grid; gap: 7px; margin-bottom: 14px; color: var(--portal-muted); font-size: 12px; font-weight: 700; }
 .portal-card select, .settings-form input:not([type="checkbox"]), .settings-form select, .profile-form input { width: 100%; min-height: 42px; padding: 0 11px; border: 1px solid var(--portal-line); border-radius: 9px; background: #fff; color: var(--portal-ink); outline: none; font: inherit; }
 .portal-card select:focus, .settings-form input:focus, .settings-form select:focus, .profile-form input:focus { border-color: #93c5fd; box-shadow: 0 0 0 3px #eff6ff; }
-.notification-list .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
-.notification-list article { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 16px 0; border-top: 1px solid #eef1f5; }
-.notification-list article.unread { border-left: 3px solid var(--portal-blue); padding-left: 13px; }
-.notification-list article > div { flex: 1; min-width: 0; }
-.notification-list article > div strong { display: block; line-height: 1.35; }
-.notification-list article p, .profile-card p { margin: 5px 0 0; color: var(--portal-muted); font-size: 13px; line-height: 1.5; overflow-wrap: break-word; }
-.notification-list article > button { flex-shrink: 0; white-space: nowrap; align-self: center; padding: 6px 10px; border: 0; border-radius: 8px; background: none; color: #dc2626; font-size: 13px; font-weight: 700; cursor: pointer; }
+.notification-list .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+.notification-list article { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; margin-bottom: 10px; border: 1px solid #e8edf4; border-radius: 12px; background: #fff; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }
+.notification-list article:hover { border-color: #c7d2fe; box-shadow: 0 2px 10px rgba(37, 99, 235, .08); }
+.notification-list article.unread { border-left: 3px solid var(--portal-blue); background: #f8faff; }
+.notification-list article.read { opacity: .72; }
+.notification-list .notif-icon { flex-shrink: 0; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; }
+.notification-list .notif-icon svg { width: 16px; height: 16px; }
+.notif-payment .notif-icon { background: #eff6ff; color: #1d4ed8; }
+.notif-booking .notif-icon { background: #ecfdf5; color: #047857; }
+.notif-system .notif-icon { background: #f1f5f9; color: #475569; }
+.notification-list .notif-body { flex: 1; min-width: 0; }
+.notification-list .notif-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.notification-list .notif-top strong { display: block; line-height: 1.35; font-size: 13.5px; }
+.notification-list .notif-top time { flex-shrink: 0; font-size: 11px; color: #94a3b8; white-space: nowrap; }
+.notification-list .notif-body p, .profile-card p { margin: 4px 0 0; color: var(--portal-muted); font-size: 12.5px; line-height: 1.5; overflow-wrap: break-word; }
+.notification-list article > button { flex-shrink: 0; align-self: center; width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: #94a3b8; font-size: 18px; line-height: 1; cursor: pointer; }
+.notification-list article > button:hover { background: #fef2f2; color: #dc2626; }
 .settings-form {
   width: 100%;
   max-width: none;

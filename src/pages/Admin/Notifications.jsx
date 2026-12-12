@@ -18,6 +18,46 @@ function toIso(value) {
     : date.toISOString();
 }
 
+function formatNotificationTime(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString("en-PH", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+const NOTIF_ICONS = {
+  payment: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2" y="5" width="20" height="14" rx="2" />
+      <line x1="2" y1="10" x2="22" y2="10" />
+    </svg>
+  ),
+  booking: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="18" rx="2" />
+      <line x1="16" y1="2" x2="16" y2="6" />
+      <line x1="8" y1="2" x2="8" y2="6" />
+      <line x1="3" y1="10" x2="21" y2="10" />
+    </svg>
+  ),
+  system: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+      <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+    </svg>
+  ),
+};
+
+function notificationKind(title) {
+  if (/payment/i.test(title || "")) return "payment";
+  if (/booking/i.test(title || "")) return "booking";
+  return "system";
+}
+
 export default function Notifications() {
   const [firestoreItems, setFirestoreItems] = useState([]);
   const [activityItems, setActivityItems] = useState([]);
@@ -195,21 +235,37 @@ export default function Notifications() {
         {!loading && items.length === 0 ? (
           <p style={{ color: "#64748b" }}>No notifications yet.</p>
         ) : (
-          items.map((item) => (
-            <article
-              className={item.read ? "read" : "unread"}
-              key={item.id}
-              onClick={() => markOneRead(item)}
-            >
-              <div>
-                <strong>{item.title}</strong>
-                <p>{item.message}</p>
-              </div>
-              <button type="button" onClick={() => removeItem(item)}>
-                Remove
-              </button>
-            </article>
-          ))
+          items.map((item) => {
+            const kind = notificationKind(item.title);
+            return (
+              <article
+                className={`${item.read ? "read" : "unread"} notif-${kind}`}
+                key={item.id}
+                onClick={() => markOneRead(item)}
+              >
+                <span className="notif-icon">{NOTIF_ICONS[kind]}</span>
+                <div className="notif-body">
+                  <div className="notif-top">
+                    <strong>{item.title}</strong>
+                    <time dateTime={item.createdAt}>
+                      {formatNotificationTime(item.createdAt)}
+                    </time>
+                  </div>
+                  <p>{item.message}</p>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Remove notification"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    removeItem(item);
+                  }}
+                >
+                  ×
+                </button>
+              </article>
+            );
+          })
         )}
       </section>
     </>
