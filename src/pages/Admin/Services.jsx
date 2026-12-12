@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   addService,
   deleteService,
@@ -24,6 +25,15 @@ function Services() {
     price: "",
     icon: "🧺",
   });
+
+  useEffect(() => {
+    if (!showModal) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [showModal]);
 
   useEffect(() => {
     let isMounted = true;
@@ -421,7 +431,7 @@ function Services() {
           ADD / EDIT MODAL
       ===================================== */}
 
-      {showModal && (
+      {showModal && createPortal(
 
         <div
           className="modal-overlay"
@@ -593,7 +603,9 @@ function Services() {
 
           </div>
 
-        </div>
+        </div>,
+
+        document.body
 
       )}
 

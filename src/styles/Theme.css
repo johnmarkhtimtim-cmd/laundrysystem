@@ -1108,3 +1108,12 @@
   border-color: var(--lm-line);
   color: var(--lm-ink);
 }
+
+/* Admin portal dark-mode catch-all for cards missed by page rules */
+[data-theme="dark"] .portal-workspace [class*="card"],
+[data-theme="dark"] .portal-workspace .customer-list-container,
+[data-theme="dark"] .portal-workspace .customer-table-wrapper {
+  background-color: var(--lm-surface);
+  border-color: var(--lm-line);
+  color: var(--lm-ink);
+}
