@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ConfirmActionModal from "../../components/ConfirmActionModal";
 import PaymentReceiptModal from "../../components/PaymentReceiptModal";
+import { useAuth } from "../../context/AuthContext";
+import { subscribeToStaffBookings } from "../../services/bookingService";
 import {
   getPaymentOutstandingAmount,
   markCashPaymentCollected,
@@ -10,8 +12,10 @@ import {
 import "../../styles/StaffPayments.css";
 
 function StaffPayments() {
+  const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [payments, setPayments] = useState([]);
+  const [bookings, setBookings] = useState([]);
   const [filterStatus, setFilterStatus] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
   const [actionLoading, setActionLoading] = useState(null);
@@ -35,6 +39,51 @@ function StaffPayments() {
 
     return () => unsubscribe?.();
   }, []);
+
+  // Live booking totals — the amount owed on an unpaid cash payment is
+  // derived from the booking so rider/staff weight updates show immediately.
+  useEffect(() => {
+    if (!user?.uid) return undefined;
+
+    return subscribeToStaffBookings(
+      user.uid,
+      (bookingList) => setBookings(bookingList),
+      (bookingError) =>
+        console.error("Error subscribing to staff bookings:", bookingError)
+    );
+  }, [user?.uid]);
+
+  const bookingById = useMemo(() => {
+    const map = new Map();
+    bookings.forEach((booking) => {
+      [booking.id, booking.booking_id, booking.bookingId]
+        .filter(Boolean)
+        .forEach((key) => map.set(String(key), booking));
+    });
+    return map;
+  }, [bookings]);
+
+  const getDisplayAmount = (payment) => {
+    const status = String(payment.payment_status || "").toLowerCase();
+    if (status === "unpaid") {
+      const booking = bookingById.get(
+        String(payment.booking_id || payment.bookingId || "")
+      );
+      if (booking) {
+        const due = Number(
+          booking.amount_to_be_paid ?? booking.amountToBePaid
+        );
+        if (Number.isFinite(due) && due > 0) return due;
+        const total = Number(
+          booking.totalAmount ??
+            booking.total_amount ??
+            booking.estimatedTotal
+        );
+        if (Number.isFinite(total) && total > 0) return total;
+      }
+    }
+    return getPaymentOutstandingAmount(payment);
+  };
 
   const requestUpdatePaymentStatus = (payment, nextStatus) => {
     if (payment.payment_status === nextStatus) {
@@ -65,7 +114,7 @@ function StaffPayments() {
         { label: "Customer", value: customerName },
         {
           label: "Amount",
-          value: formatCurrency(getPaymentOutstandingAmount(payment)),
+          value: formatCurrency(getDisplayAmount(payment)),
         },
       ],
     });
@@ -222,9 +271,7 @@ function StaffPayments() {
                               "Unknown"}
                           </td>
                           <td className="amount">
-                            {formatCurrency(
-                              getPaymentOutstandingAmount(payment)
-                            )}
+                            {formatCurrency(getDisplayAmount(payment))}
                           </td>
                           <td>
                             <span
