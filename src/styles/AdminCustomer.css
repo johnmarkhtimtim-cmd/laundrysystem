@@ -1135,3 +1135,13 @@
   }
 
 }
+.customer-actions-btn { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #475569; font-size: 17px; line-height: 1; cursor: pointer; }
+.customer-actions-btn:hover { border-color: #c7d2fe; color: var(--portal-blue, #2563eb); background: #f8faff; }
+.customer-actions-modal { width: min(360px, 100%); padding: 0; overflow: hidden; }
+.actions-modal-sub { margin: 3px 0 0; font-size: 12px; color: #64748b; overflow-wrap: break-word; }
+.actions-modal-list { display: flex; flex-direction: column; padding: 8px; }
+.actions-modal-list button { display: block; width: 100%; padding: 11px 14px; border: 0; border-radius: 9px; background: transparent; color: #1e293b; font: 600 13.5px inherit; text-align: left; cursor: pointer; }
+.actions-modal-list button:hover:not(:disabled) { background: #f1f5f9; }
+.actions-modal-list button:disabled { opacity: .55; cursor: default; }
+.actions-modal-list button.danger { color: #dc2626; }
+.actions-modal-list button.danger:hover:not(:disabled) { background: #fef2f2; }

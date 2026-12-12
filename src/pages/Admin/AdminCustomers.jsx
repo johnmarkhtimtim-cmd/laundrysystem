@@ -30,6 +30,7 @@ function AdminCustomer() {
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [showDetails, setShowDetails] = useState(false);
   const [actionLoading, setActionLoading] = useState(null);
+  const [actionsCustomer, setActionsCustomer] = useState(null);
   const [listFilter, setListFilter] = useState("active");
 
   useEffect(() => {
@@ -89,14 +90,16 @@ function AdminCustomer() {
 
   const toggleStatus = async (id) => {
     const customer = customersWithOrders.find((item) => item.id === id);
-    if (!customer || customer.status === "Archived") return;
+    if (!customer || customer.status === "Archived") return false;
     const nextStatus = customer.status === "Active" ? "Inactive" : "Active";
     setActionLoading(id);
     try {
       await updateUserStatus(id, nextStatus);
+      return true;
     } catch (statusError) {
       console.error(statusError);
       alert("Could not update customer status.");
+      return false;
     } finally {
       setActionLoading(null);
     }
@@ -110,7 +113,7 @@ function AdminCustomer() {
         ? `Restore ${label} to Active?`
         : `Archive ${label}? They will be hidden from the active list.`
     );
-    if (!confirmed) return;
+    if (!confirmed) return false;
 
     setActionLoading(customer.id);
     try {
@@ -123,6 +126,7 @@ function AdminCustomer() {
         setShowDetails(false);
         setSelectedCustomer(null);
       }
+      return true;
     } catch (archiveError) {
       console.error(archiveError);
       alert(
@@ -130,6 +134,7 @@ function AdminCustomer() {
           ? "Could not restore customer."
           : "Could not archive customer."
       );
+      return false;
     } finally {
       setActionLoading(null);
     }
@@ -141,7 +146,7 @@ function AdminCustomer() {
     const confirmDelete = window.confirm(
       `Permanently delete ${customer.firstName || customer.name}? This cannot be undone.`
     );
-    if (!confirmDelete) return;
+    if (!confirmDelete) return false;
 
     setActionLoading(id);
     try {
@@ -150,9 +155,11 @@ function AdminCustomer() {
         setShowDetails(false);
         setSelectedCustomer(null);
       }
+      return true;
     } catch (deleteError) {
       console.error(deleteError);
       alert("Could not delete customer.");
+      return false;
     } finally {
       setActionLoading(null);
     }
@@ -333,31 +340,12 @@ function AdminCustomer() {
                     <td>
                       <div className="customer-actions">
                         <button
-                          className="customer-view-btn"
-                          title="View customer"
-                          onClick={() => handleView(customer)}
-                        >
-                          👁
-                        </button>
-                        <button
-                          className="customer-archive-btn"
-                          title={
-                            customer.status === "Archived"
-                              ? "Restore customer"
-                              : "Archive customer"
-                          }
-                          onClick={() => handleArchive(customer)}
+                          className="customer-actions-btn"
+                          title="Customer actions"
+                          onClick={() => setActionsCustomer(customer)}
                           disabled={actionLoading === customer.id}
                         >
-                          {customer.status === "Archived" ? "↺" : "📦"}
-                        </button>
-                        <button
-                          className="customer-delete-btn"
-                          title="Delete customer"
-                          onClick={() => handleDelete(customer.id)}
-                          disabled={actionLoading === customer.id}
-                        >
-                          🗑
+                          ⋯
                         </button>
                       </div>
                     </td>
@@ -462,6 +450,86 @@ function AdminCustomer() {
                 type="button"
                 onClick={() => handleDelete(selectedCustomer.id)}
                 disabled={actionLoading === selectedCustomer.id}
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {actionsCustomer && (
+        <div
+          className="customer-modal-overlay"
+          onClick={() => setActionsCustomer(null)}
+        >
+          <div
+            className="customer-details-modal customer-actions-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="customer-modal-header">
+              <div>
+                <h3>Customer actions</h3>
+                <p className="actions-modal-sub">
+                  {actionsCustomer.firstName || actionsCustomer.name}
+                  {actionsCustomer.email ? ` • ${actionsCustomer.email}` : ""}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActionsCustomer(null)}
+                aria-label="Close"
+              >
+                ×
+              </button>
+            </div>
+            <div className="actions-modal-list">
+              <button
+                type="button"
+                onClick={() => {
+                  handleView(actionsCustomer);
+                  setActionsCustomer(null);
+                }}
+              >
+                View details
+              </button>
+              {actionsCustomer.status !== "Archived" && (
+                <button
+                  type="button"
+                  disabled={actionLoading === actionsCustomer.id}
+                  onClick={async () => {
+                    if ((await toggleStatus(actionsCustomer.id)) !== false) {
+                      setActionsCustomer(null);
+                    }
+                  }}
+                >
+                  {actionsCustomer.status === "Active"
+                    ? "Deactivate"
+                    : "Activate"}
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={actionLoading === actionsCustomer.id}
+                onClick={async () => {
+                  if ((await handleArchive(actionsCustomer)) !== false) {
+                    setActionsCustomer(null);
+                  }
+                }}
+              >
+                {actionsCustomer.status === "Archived"
+                  ? "Restore"
+                  : "Archive"}
+              </button>
+              <button
+                type="button"
+                className="danger"
+                disabled={actionLoading === actionsCustomer.id}
+                onClick={async () => {
+                  if ((await handleDelete(actionsCustomer.id)) !== false) {
+                    setActionsCustomer(null);
+                  }
+                }}
               >
                 Delete
               </button>
