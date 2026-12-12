@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { MoreHorizontal, Search, SlidersHorizontal } from "lucide-react";
 import StatusBadge from "./StatusBadge";
 
@@ -15,6 +16,9 @@ const statuses = [
 
 export default function AdminDataTable({ config }) {
   const [query, setQuery] = useState("");
+  const [openRow, setOpenRow] = useState(null);
+  const [viewRow, setViewRow] = useState(null);
+  const menuRef = useRef(null);
   const hasActionColumn = config.columns.some(
     (column) => column.toLowerCase() === "actions",
   );
@@ -25,6 +29,22 @@ export default function AdminDataTable({ config }) {
       ),
     [config.rows, query],
   );
+
+  useEffect(() => {
+    if (openRow === null) return undefined;
+    const handleClick = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setOpenRow(null);
+      }
+    };
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [openRow]);
+
+  const openDetails = (row) => {
+    setOpenRow(null);
+    setViewRow({ columns: config.columns, row });
+  };
 
   return (
     <section className="portal-card">
@@ -65,14 +85,32 @@ export default function AdminDataTable({ config }) {
                       )}
                     </td>
                   ))}
-                  <td>
-                    <button
-                      className="row-action"
-                      type="button"
-                      aria-label={`Actions for ${row[0]}`}
-                    >
-                      <MoreHorizontal size={18} />
-                    </button>
+                  <td className="row-action-cell">
+                    <div className="row-action-wrap" ref={openRow === rowIndex ? menuRef : undefined}>
+                      <button
+                        className="row-action"
+                        type="button"
+                        aria-label={`Actions for ${row[0]}`}
+                        aria-expanded={openRow === rowIndex}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setOpenRow(openRow === rowIndex ? null : rowIndex);
+                        }}
+                      >
+                        <MoreHorizontal size={18} />
+                      </button>
+                      {openRow === rowIndex && (
+                        <div className="row-action-menu" role="menu">
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => openDetails(row)}
+                          >
+                            View details
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))
@@ -86,6 +124,41 @@ export default function AdminDataTable({ config }) {
           </tbody>
         </table>
       </div>
+
+      {viewRow &&
+        createPortal(
+          <div
+            className="row-details-overlay"
+            onClick={() => setViewRow(null)}
+          >
+            <div
+              className="row-details-modal"
+              role="dialog"
+              aria-modal="true"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="row-details-head">
+                <strong>Details</strong>
+                <button
+                  type="button"
+                  aria-label="Close"
+                  onClick={() => setViewRow(null)}
+                >
+                  ×
+                </button>
+              </div>
+              <dl className="row-details-list">
+                {viewRow.columns.map((column, index) => (
+                  <div className="row-details-item" key={column}>
+                    <dt>{column}</dt>
+                    <dd>{viewRow.row[index] ?? "—"}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>,
+          document.body,
+        )}
     </section>
   );
 }

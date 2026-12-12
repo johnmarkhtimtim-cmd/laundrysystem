@@ -10,6 +10,7 @@ import {
   FileText,
 } from "lucide-react";
 import { subscribeToAllBookings } from "../../services/bookingService";
+import { subscribeToAllPayments } from "../../services/paymentService";
 import { formatBookingIdLabel } from "../../utils/bookingId";
 
 import "../../styles/Report.css";
@@ -245,6 +246,7 @@ function getPaymentStatusClass(status) {
 
 function Report() {
   const [bookings, setBookings] = useState([]);
+  const [payments, setPayments] = useState([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [paymentFilter, setPaymentFilter] = useState("All");
@@ -271,13 +273,57 @@ function Report() {
     return () => unsubscribe?.();
   }, []);
 
+  useEffect(() => {
+    const unsubscribe = subscribeToAllPayments(
+      (data) => setPayments(data),
+      (error) => {
+        console.error("Failed to load payments for sales report:", error);
+        setPayments([]);
+      }
+    );
+
+    return () => unsubscribe?.();
+  }, []);
+
+  /* =======================================================
+     PAYMENTS BY BOOKING (cash-only sales reference)
+  ======================================================= */
+
+  const paymentsByBooking = useMemo(() => {
+    const map = new Map();
+    payments.forEach((payment) => {
+      const key = payment.booking_id || payment.bookingId;
+      if (!key) return;
+      const existing = map.get(key);
+      if (!existing || payment.id === `pay_${key}`) {
+        map.set(key, payment);
+      }
+    });
+    return map;
+  }, [payments]);
+
 
   /* =======================================================
      REPORT DATA
   ======================================================= */
 
   const reportData = useMemo(() => {
-    return bookings.map((booking) => ({
+    return bookings.map((booking) => {
+      const payment =
+        paymentsByBooking.get(booking.id) ||
+        paymentsByBooking.get(booking.booking_id) ||
+        paymentsByBooking.get(booking.bookingId) ||
+        null;
+
+      const paymentMethod =
+        payment?.payment_method || payment?.paymentMethod || "";
+      const paymentAmount = Number(
+        payment?.amount ?? payment?.total_amount ?? 0
+      );
+      const isPaidCash =
+        payment?.payment_status === "Paid" && paymentMethod === "Cash";
+
+      return {
       original: booking,
 
       customerName: getCustomerName(booking),
@@ -299,7 +345,18 @@ function Report() {
           ? "Ready for pick up"
           : booking.status || "Pending",
 
-      paymentStatus: getPaymentStatus(booking),
+      paymentStatus: payment
+        ? getPaymentStatus({
+            payment_status:
+              payment.payment_status ??
+              payment.paymentStatus ??
+              payment.status,
+          })
+        : getPaymentStatus(booking),
+
+      paymentMethod,
+      paymentAmount: Number.isFinite(paymentAmount) ? paymentAmount : 0,
+      isPaidCash,
 
       createdAt:
         booking.updated_at ||
@@ -309,8 +366,9 @@ function Report() {
         booking.booking_date ||
         booking.schedule ||
         "",
-    }));
-  }, [bookings]);
+      };
+    });
+  }, [bookings, paymentsByBooking]);
 
   /* =======================================================
      FILTER REPORT
@@ -402,12 +460,15 @@ function Report() {
         0
       );
 
-    const totalSales =
-      filteredReports.reduce(
-        (sum, item) =>
-          sum + Number(item.totalAmount || 0),
-        0
-      );
+    // Cash-only, paid-only sales — same payment records as the
+    // Payments module. GCash, pending, unpaid, and rejected are excluded.
+    const cashPaidSales = filteredReports.reduce(
+      (sum, item) =>
+        sum + (item.isPaidCash ? item.paymentAmount : 0),
+      0
+    );
+
+    const totalSales = cashPaidSales;
 
     const completedOrders =
       filteredReports.filter(
@@ -415,17 +476,7 @@ function Report() {
           item.status === COMPLETED_STATUS
       ).length;
 
-    const paidSales =
-      filteredReports
-        .filter(
-          (item) =>
-            item.paymentStatus === "Paid"
-        )
-        .reduce(
-          (sum, item) =>
-            sum + Number(item.totalAmount || 0),
-          0
-        );
+    const paidSales = cashPaidSales;
 
     return {
       totalOrders,

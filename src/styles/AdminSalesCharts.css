@@ -295,3 +295,23 @@
 
 .mini-stat.mini-stat-link { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
 .mini-stat.mini-stat-link:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(23, 32, 51, .10); border-color: #c7d2fe; }
+
+/* AdminDataTable row actions dropdown + details modal */
+.row-action-cell { position: relative; }
+.row-action-wrap { position: relative; display: inline-block; }
+.row-action-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 80; min-width: 150px; padding: 6px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: 0 10px 30px rgba(15, 23, 42, .18); }
+.row-action-menu button { display: block; width: 100%; padding: 8px 12px; border: 0; border-radius: 7px; background: none; font-family: inherit; font-size: 13px; font-weight: 600; color: #1e293b; text-align: left; cursor: pointer; }
+.row-action-menu button:hover { background: #f1f5f9; }
+.row-details-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(15, 23, 42, .45); }
+.row-details-modal { width: min(420px, 100%); max-height: 85dvh; overflow-y: auto; background: #fff; border-radius: 14px; padding: 20px; box-shadow: 0 18px 50px rgba(15, 23, 42, .25); }
+.row-details-head { display: flex; align-items: center; justify-content: space-between; }
+.row-details-head strong { font-size: 15px; }
+.row-details-head button { width: 28px; height: 28px; border: 0; border-radius: 8px; background: none; color: #64748b; font-size: 20px; line-height: 1; cursor: pointer; }
+.row-details-head button:hover { background: #f1f5f9; }
+.row-details-list { margin: 14px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.row-details-item dt { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: .04em; }
+.row-details-item dd { margin: 3px 0 0; font-size: 13.5px; color: #1e293b; overflow-wrap: break-word; }
+[data-theme="dark"] .row-action-menu, [data-theme="dark"] .row-details-modal { background: #1e293b; border-color: #334155; }
+[data-theme="dark"] .row-action-menu button { color: #e2e8f0; }
+[data-theme="dark"] .row-action-menu button:hover { background: #334155; }
+[data-theme="dark"] .row-details-item dd { color: #e2e8f0; }
