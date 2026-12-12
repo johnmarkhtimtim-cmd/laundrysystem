@@ -292,3 +292,6 @@
     width: 100%;
   }
 }
+
+.mini-stat.mini-stat-link { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+.mini-stat.mini-stat-link:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(23, 32, 51, .10); border-color: #c7d2fe; }

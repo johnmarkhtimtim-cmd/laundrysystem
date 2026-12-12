@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   ArrowUpRight,
   CalendarDays,
@@ -436,6 +437,7 @@ export default function AdminDashboard() {
   const [customers, setCustomers] = useState([]);
   const [staffMembers, setStaffMembers] = useState([]);
   const [rangeDays, setRangeDays] = useState(7);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const unsubs = [
@@ -735,14 +737,14 @@ export default function AdminDashboard() {
   }, [todaysPickups]);
 
   const stats = [
-    [Users, "Total Customers", String(customers.length)],
-    [PackageCheck, "Active Services", String(activeServices)],
-    [Users, "Total Staff", String(staffMembers.length)],
-    [Wallet, "Total Revenue", formatCurrency(revenue.totalRevenue)],
-    [Wallet, "Today's Volume", formatCurrency(revenue.todayRevenue)],
-    [CreditCard, "Pending Payments", formatCurrency(revenue.pendingRevenue)],
-    [CalendarDays, "Scheduled Pickups", String(todaysPickups.length)],
-    [CheckCircle2, "Completed Deliveries", String(completedDeliveries)],
+    [Users, "Total Customers", String(customers.length), "/admin/customers"],
+    [PackageCheck, "Active Services", String(activeServices), "/admin/services"],
+    [Users, "Total Staff", String(staffMembers.length), "/admin/staff"],
+    [Wallet, "Total Revenue", formatCurrency(revenue.totalRevenue), "/admin/reports"],
+    [Wallet, "Today's Volume", formatCurrency(revenue.todayRevenue), "/admin/payments"],
+    [CreditCard, "Pending Payments", formatCurrency(revenue.pendingRevenue), "/admin/payments"],
+    [CalendarDays, "Scheduled Pickups", String(todaysPickups.length), "/admin/reports"],
+    [CheckCircle2, "Completed Deliveries", String(completedDeliveries), "/admin/reports"],
   ];
 
   const rangeSales = salesTrend.reduce((sum, point) => sum + point.sales, 0);
@@ -756,12 +758,13 @@ export default function AdminDashboard() {
       />
 
       <div className="mini-stats">
-        {stats.map(([Icon, title, value]) => (
+        {stats.map(([Icon, title, value, path]) => (
           <MiniStat
             key={title}
             icon={<Icon size={20} />}
             title={title}
             value={value}
+            onClick={path ? () => navigate(path) : undefined}
           />
         ))}
       </div>
