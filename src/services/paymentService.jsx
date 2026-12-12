@@ -591,11 +591,22 @@ export const markCashPaymentCollected = async (paymentId) => {
       customerId = data.customer_id || null;
       amount = getPaymentOutstandingAmount(data);
 
-      transaction.update(paymentRef, {
+      const updatePayload = {
         payment_status: "Paid",
         payment_date: serverTimestamp(),
         updated_at: serverTimestamp(),
-      });
+      };
+
+      // Record the actual amount collected. For weighed bookings this is the
+      // real total (amount_to_be_paid), not the booking-time estimate that
+      // `amount` held while unpaid. Riders may only write `amount` when it
+      // equals amount_to_be_paid (enforced in firestore.rules).
+      const collectible = Number(data.amount_to_be_paid);
+      if (Number.isFinite(collectible) && collectible > 0) {
+        updatePayload.amount = collectible;
+      }
+
+      transaction.update(paymentRef, updatePayload);
     });
 
     if (bookingId) {

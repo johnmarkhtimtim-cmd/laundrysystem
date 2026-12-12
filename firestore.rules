@@ -249,9 +249,14 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'payment_status',
             'payment_date',
+            'amount',
             'updated_at'
           ])
-          && request.resource.data.payment_status == 'Paid')
+          && request.resource.data.payment_status == 'Paid'
+          && (
+            !request.resource.data.diff(resource.data).affectedKeys().hasAny(['amount'])
+            || request.resource.data.amount == resource.data.amount_to_be_paid
+          ))
         || (customer()
           && resource.data.customer_id == request.auth.uid
           && resource.data.payment_status in ['Pending', 'Rejected', 'Unpaid']
