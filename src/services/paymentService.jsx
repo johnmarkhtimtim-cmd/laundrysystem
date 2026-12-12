@@ -531,6 +531,26 @@ export const updatePaymentStatus = async (paymentId, newStatus) => {
 };
 
 /**
+ * Amount a customer still owes on a payment. For "Unpaid" cash payments the
+ * rider's weight update refreshes amount_to_be_paid / total_amount on the
+ * payment doc, while `amount` keeps the original booking-time figure — so the
+ * outstanding fields are authoritative for unpaid records.
+ */
+export const getPaymentOutstandingAmount = (payment) => {
+  if (!payment) return 0;
+
+  const status = String(payment.payment_status || "").toLowerCase();
+  if (status !== "unpaid") {
+    return Number(payment.amount ?? payment.total_amount ?? 0) || 0;
+  }
+
+  const due = Number(payment.amount_to_be_paid);
+  if (Number.isFinite(due) && due > 0) return due;
+
+  return Number(payment.total_amount ?? payment.amount ?? 0) || 0;
+};
+
+/**
  * Mark an "Unpaid" cash payment as Paid after the money is physically
  * collected by staff or the assigned rider. Runs in a transaction so two
  * collectors cannot record the same collection twice; Firestore rules
@@ -569,7 +589,7 @@ export const markCashPaymentCollected = async (paymentId) => {
 
       bookingId = data.booking_id || null;
       customerId = data.customer_id || null;
-      amount = Number(data.amount ?? data.total_amount ?? 0) || 0;
+      amount = getPaymentOutstandingAmount(data);
 
       transaction.update(paymentRef, {
         payment_status: "Paid",

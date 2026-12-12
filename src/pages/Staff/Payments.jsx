@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import ConfirmActionModal from "../../components/ConfirmActionModal";
 import PaymentReceiptModal from "../../components/PaymentReceiptModal";
 import {
+  getPaymentOutstandingAmount,
   markCashPaymentCollected,
   subscribeToAllPayments,
   updatePaymentStatus,
@@ -64,10 +65,7 @@ function StaffPayments() {
         { label: "Customer", value: customerName },
         {
           label: "Amount",
-          value: `₱${Number(payment.amount || 0).toLocaleString("en-PH", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })}`,
+          value: formatCurrency(getPaymentOutstandingAmount(payment)),
         },
       ],
     });
@@ -224,7 +222,9 @@ function StaffPayments() {
                               "Unknown"}
                           </td>
                           <td className="amount">
-                            {formatCurrency(payment.amount)}
+                            {formatCurrency(
+                              getPaymentOutstandingAmount(payment)
+                            )}
                           </td>
                           <td>
                             <span

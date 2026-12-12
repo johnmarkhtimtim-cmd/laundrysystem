@@ -1038,11 +1038,7 @@ function RiderTransactions() {
       setCashConfirm(null);
       setNotification(
         `Cash payment of ${formatCurrency(
-          Number(
-            cashConfirm.payment.amount ??
-              cashConfirm.payment.total_amount ??
-              0
-          )
+          getAmountToBePaid(cashConfirm.booking)
         )} marked as collected.`
       );
 
@@ -1365,11 +1361,7 @@ function RiderTransactions() {
                         <div className="cash-collect-cell">
                           <small className="cash-to-collect">
                             Cash to Collect:{" "}
-                            {formatCurrency(
-                              cashPayment.amount ??
-                                cashPayment.total_amount ??
-                                getAmountToBePaid(booking)
-                            )}
+                            {formatCurrency(getAmountToBePaid(booking))}
                           </small>
                           <button
                             type="button"
@@ -2542,11 +2534,7 @@ function RiderTransactions() {
                 {
                   label: "Amount",
                   value: formatCurrency(
-                    Number(
-                      cashConfirm.payment.amount ??
-                        cashConfirm.payment.total_amount ??
-                        0
-                    )
+                    getAmountToBePaid(cashConfirm.booking)
                   ),
                 },
               ]

@@ -5,6 +5,7 @@ import Summary from "../../components/admin/Summary";
 import ConfirmActionModal from "../../components/ConfirmActionModal";
 import PaymentReceiptModal from "../../components/PaymentReceiptModal";
 import {
+  getPaymentOutstandingAmount,
   markCashPaymentCollected,
   subscribeToAllPayments,
   updatePaymentStatus,
@@ -86,11 +87,15 @@ export default function Payments() {
     const rejected = payments
       .filter((p) => p.payment_status === "Rejected")
       .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+    const unpaid = payments
+      .filter((p) => p.payment_status === "Unpaid")
+      .reduce((sum, p) => sum + getPaymentOutstandingAmount(p), 0);
 
     return [
       [<Wallet key="rev" size={18} />, "Total Revenue", formatCurrency(paid)],
       [<CheckCircle2 key="paid" size={18} />, "Paid", formatCurrency(paid)],
       [<CreditCard key="pending" size={18} />, "Pending", formatCurrency(pending)],
+      [<Wallet key="unpaid" size={18} />, "Unpaid (Cash)", formatCurrency(unpaid)],
       [<Wallet key="rejected" size={18} />, "Rejected", formatCurrency(rejected)],
     ];
   }, [payments]);
@@ -119,7 +124,10 @@ export default function Payments() {
       meta: [
         { label: "Booking", value: bookingLabel },
         { label: "Customer", value: customerName },
-        { label: "Amount", value: formatCurrency(payment.amount) },
+        {
+          label: "Amount",
+          value: formatCurrency(getPaymentOutstandingAmount(payment)),
+        },
       ],
     });
   };
@@ -228,7 +236,9 @@ export default function Payments() {
                           </td>
                           <td>{payment.services || "—"}</td>
                           <td className="amount">
-                            {formatCurrency(payment.amount)}
+                            {formatCurrency(
+                              getPaymentOutstandingAmount(payment)
+                            )}
                           </td>
                           <td>
                             <span
