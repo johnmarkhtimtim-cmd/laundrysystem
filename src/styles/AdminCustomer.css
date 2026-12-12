@@ -1145,3 +1145,13 @@
 
 .customer-modal-overlay { display: flex !important; align-items: center !important; justify-content: center !important; z-index: 1000 !important; }
 .customer-details-modal { margin: auto !important; }
+
+.employee-create-modal { width: min(600px, 100%) !important; max-width: 600px !important; max-height: 90dvh; display: flex; flex-direction: column; }
+.employee-create-modal .employee-create-form { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.employee-create-modal .customer-modal-footer { flex-shrink: 0; }
+@media (max-width: 640px) {
+  .employee-create-modal .employee-create-grid { grid-template-columns: 1fr; }
+}
+
+.employee-create-modal .employee-create-form { flex: none; overflow-y: visible; }
+.employee-create-modal .customer-modal-footer { position: sticky; bottom: 0; background: #fff; z-index: 2; }

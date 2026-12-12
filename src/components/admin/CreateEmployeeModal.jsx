@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { createEmployeeAccount } from "../../services/userService";
 import {
@@ -66,6 +67,15 @@ export default function CreateEmployeeModal({
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
 
   if (!open) return null;
 
@@ -159,7 +169,7 @@ export default function CreateEmployeeModal({
     }
   };
 
-  return (
+  return createPortal(
     <div className="customer-modal-overlay" onClick={resetAndClose}>
       <div
         className="customer-details-modal employee-create-modal"
@@ -359,6 +369,7 @@ export default function CreateEmployeeModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
